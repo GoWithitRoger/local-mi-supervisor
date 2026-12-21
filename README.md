@@ -42,18 +42,6 @@ uv run --with git+https://github.com/GoWithitRoger/local-mi-supervisor \
   --html-out report.html
 ```
 
-## Open-Development Benchmark (`AnnoMI`, 127 Sessions)
-
-Evaluated with zero fitted parameters (no AnnoMI data or weights are included in this repo; AnnoMI's upstream repository license is unconfirmed) across 127 audio-verified AnnoMI counseling sessions (`105` High-MI, `22` Low-MI, `113` unique videos):
-
-| Summary Metric (Unweighted) | High-MI vs Low-MI AUROC [95% CI] | 5-Fold Video-Grouped OOF Brier |
-|---|---:|---:|
-| `soft_mi_index` | `0.9463` `[0.8940, 0.9883]` | `0.0609` `[0.0329, 0.0930]` |
-| `ref_minus_input_index` | `0.9615` `[0.9232, 0.9876]` | `0.0655` `[0.0364, 0.0995]` |
-| `rq_ratio` | `0.9082` `[0.8216, 0.9696]` | `0.0875` `[0.0602, 0.1206]` |
-
-The `Missed Reflection -> Directive Advice` flag fired in `40.9%` (`9/22`) of Low-MI sessions vs `2.9%` (`3/105`) of High-MI sessions on that open-development set.
-
 ## Tests
 
 Pure CPU, no model download required:
@@ -64,9 +52,8 @@ uv run --extra dev pytest
 
 ## Limitations & Important Disclaimers
 
-- **Research and supervision-prep prototype only:** Not validated against human MITI coders in a live clinic, and not a medical device or clinical grading system.
+- **Research and supervision-prep prototype only:** No benchmark results are published for this tool. Not validated against human MITI coders in a live clinic, and not a medical device or clinical grading system.
 - **Reflection count strictness:** Automated `>= 1.5` reflection counts from zero-shot `pplx-v1.3` are systematically stricter than human MITI 4.2.1 coders. Do not apply textbook human `R:Q >= 1.0 / 2.0` proficiency cutoffs directly to raw `rq_ratio` outputs without external calibration.
-- **Weak standalone sub-ratios:** `% Complex Reflections` (`0.4844` AUROC) and `% Open Questions` (`0.6398` AUROC) did not separate High-MI vs Low-MI cleanly on AnnoMI.
 
 ## License
 

@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """100% Offline, Zero-Cloud Clinical & Coaching MI Supervision Engine (Apache-2.0 + MIT).
 
-Zero AnnoMI-trained weights: uses ONLY zero-shot `perplexity-ai/pplx-decider-flash-v1.3`
+No trained weights: uses ONLY zero-shot `perplexity-ai/pplx-decider-flash-v1.3`
 (Apache-2.0, local 8-bit MLX `isolated` shared-prefill) + published unweighted MITI 4.2.1
-summary formulas (`Soft MI` 0.9463 AUROC, `ref - input` 0.9615 AUROC, textbook `R:Q` 0.9082
-AUROC on open-dev AnnoMI `n = 127` sessions; zero external API calls, zero cloud PHI).
+summary formulas (`Soft MI`, `ref - input`, textbook `R:Q`; zero external API calls, zero cloud PHI).
 
 Inputs:
   - `--transcript <file.json|jsonl>`: Diarized turns `[{"speaker": "therapist"|"client", "text": "...", "timestamp": "00:12"}]`
-  - `--demo-render`: Renders a 100% synthetic clean-room coaching session report (pure CPU, 0 GPU, 0 AnnoMI text)
+  - `--demo-render`: Renders a 100% synthetic clean-room coaching session report (pure CPU, 0 GPU)
   - `--dry-run`: Validates schema & token budget on CPU (<1s)
 
 Runs locally on Apple Silicon in ~5.5 GiB unified memory.
@@ -348,7 +347,7 @@ def summarize_session(scored_turns: list[dict[str, Any]], *, session_title: str,
     pct_oq = (oq_cnt / max(1, q_cnt)) * 100.0
     pct_cr = (cr_cnt / max(1, ref_cnt)) * 100.0
 
-    # Zero-parameter Apache-2.0 formulas verified on AnnoMI open-dev
+    # Zero-parameter Apache-2.0 formulas
     mean_ref = float(np.mean([t["scores"]["reflection"] for t in th])) if th else 0.0
     mean_cr = float(np.mean([t["scores"]["complex_reflection"] for t in th])) if th else 0.0
     mean_oq = float(np.mean([t["scores"]["open_question"] for t in th])) if th else 0.0
@@ -598,7 +597,7 @@ def render_html_report(report: dict[str, Any]) -> str:
     <div class="kpi"><div class="lbl">% Open Questions</div><div class="val">{m['pct_open_questions']:.0f}%</div><div class="hint">{c['open_questions']} of {c['questions']} questions</div></div>
     <div class="kpi"><div class="lbl">% Complex Ref</div><div class="val">{m['pct_complex_reflections']:.0f}%</div><div class="hint">{c['complex_reflections']} of {c['reflections']} reflections (Good &ge; 50%)</div></div>
     <div class="kpi"><div class="lbl">% Change Talk</div><div class="val">{m['pct_change_talk']:.0f}%</div><div class="hint">{c['client_change_talk']} CT vs {c['client_sustain_talk']} ST</div></div>
-    <div class="kpi"><div class="lbl">Soft MI Index</div><div class="val">{m['soft_mi_index']:+.2f}</div><div class="hint">Zero-param Apache-2.0 (0.946 AUROC)</div></div>
+    <div class="kpi"><div class="lbl">Soft MI Index</div><div class="val">{m['soft_mi_index']:+.2f}</div><div class="hint">Unweighted summary score</div></div>
   </section>
 
   <h2>Top Supervisor Review Moments</h2>
@@ -620,7 +619,7 @@ def render_html_report(report: dict[str, Any]) -> str:
 
 
 def _synthetic_clean_room_demo() -> dict[str, Any]:
-    """100% synthetic clean-room coaching session (zero AnnoMI or private data) for offline UI verification."""
+    """100% synthetic clean-room coaching session (zero private data) for offline UI verification."""
     turns = [
         {"turn_idx": 0, "role": "therapist", "speaker_label": "Clinician", "timestamp": "00:08",
          "text": "Thanks for coming in today. What has been on your mind most about your sleep and evening routine this week?",
